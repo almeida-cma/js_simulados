@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulados - JavaScript e Ferramentas Web</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f1724;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ========== HEADER ========== */
+        .header {
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+            padding: 40px 20px 30px;
+            text-align: center;
+            border-bottom: 4px solid #e94560;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            color: #ffffff;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .header h1 span {
+            color: #e94560;
+        }
+
+        .header p {
+            color: #a8b8d0;
+            font-size: 18px;
+            margin-top: 8px;
+            font-weight: 300;
+        }
+
+        .header .badge {
+            display: inline-block;
+            background: #e94560;
+            color: #fff;
+            padding: 4px 20px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ========== CONTEÚDO PRINCIPAL ========== */
+        .container {
+            flex: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px 20px;
+            width: 100%;
+        }
+
+        /* ========== CARDS DAS AVALIAÇÕES ========== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: #1a2332;
+            border-radius: 16px;
+            padding: 30px 28px;
+            border: 1px solid #2a3a50;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #e94560, #f5a623);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+            border-color: #e94560;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card .card-number {
+            font-size: 14px;
+            font-weight: 700;
+            color: #e94560;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .card h2 {
+            font-size: 24px;
+            color: #ffffff;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card .card-subtitle {
+            color: #8a9bb5;
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        .card .card-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .card .card-details .tag {
+            background: #253545;
+            color: #b0c4de;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .card .card-details .tag.js {
+            background: #f0db4f30;
+            color: #f0db4f;
+            border: 1px solid #f0db4f40;
+        }
+
+        .card .card-details .tag.tools {
+            background: #4fc3f730;
+            color: #4fc3f7;
+            border: 1px solid #4fc3f740;
+        }
+
+        .card .card-details .tag.questoes {
+            background: #81c78430;
+            color: #81c784;
+            border: 1px solid #81c78440;
+        }
+
+        .card .card-desc {
+            color: #b0c4de;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .card .btn-abrir {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #e94560;
+            color: #fff;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+            text-decoration: none;
+        }
+
+        .card .btn-abrir:hover {
+            background: #c73652;
+            transform: scale(1.03);
+        }
+
+        .card .btn-abrir .icon {
+            font-size: 18px;
+        }
+
+        /* ========== SEÇÃO INFORMAÇÕES ========== */
+        .info-section {
+            background: #1a2332;
+            border-radius: 16px;
+            padding: 28px 32px;
+            border: 1px solid #2a3a50;
+            margin-bottom: 30px;
+        }
+
+        .info-section h3 {
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-section h3 .icon {
+            font-size: 22px;
+        }
+
+        .info-section ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .info-section ul li {
+            color: #b0c4de;
+            font-size: 14px;
+            padding: 6px 12px;
+            background: #0f1724;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-section ul li .check {
+            color: #81c784;
+        }
+
+        /* ========== RODAPÉ ========== */
+        .footer {
+            background: #0a111e;
+            border-top: 2px solid #1a2a3a;
+            padding: 30px 20px 25px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .footer .footer-content {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .footer .formulario-box {
+            background: #1a2332;
+            border-radius: 16px;
+            padding: 28px 32px;
+            border: 1px solid #2a3a50;
+            max-width: 700px;
+            margin: 0 auto 20px;
+            text-align: left;
+        }
+
+        .footer .formulario-box h3 {
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer .formulario-box .sub {
+            color: #8a9bb5;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .footer .formulario-box .link-form {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: #0f3460;
+            color: #ffffff;
+            padding: 14px 28px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: background 0.3s ease, transform 0.2s ease;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .footer .formulario-box .link-form:hover {
+            background: #1a4a7a;
+            transform: scale(1.02);
+        }
+
+        .footer .formulario-box .link-form .arrow {
+            font-size: 20px;
+        }
+
+        .footer .formulario-box .instrucoes {
+            margin-top: 14px;
+            padding: 14px 18px;
+            background: #0f1724;
+            border-radius: 10px;
+            border-left: 3px solid #f5a623;
+        }
+
+        .footer .formulario-box .instrucoes p {
+            color: #b0c4de;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .footer .formulario-box .instrucoes strong {
+            color: #f5a623;
+        }
+
+        .footer .copy {
+            color: #4a5a72;
+            font-size: 13px;
+            margin-top: 16px;
+        }
+
+        .footer .copy a {
+            color: #4fc3f7;
+            text-decoration: none;
+        }
+
+        .footer .copy a:hover {
+            text-decoration: underline;
+        }
+
+        /* ========== RESPONSIVIDADE ========== */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .header p {
+                font-size: 15px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .card {
+                padding: 22px 20px;
+            }
+
+            .card h2 {
+                font-size: 20px;
+            }
+
+            .info-section ul {
+                grid-template-columns: 1fr;
+            }
+
+            .footer .formulario-box {
+                padding: 20px 16px;
+            }
+
+            .footer .formulario-box .link-form {
+                font-size: 14px;
+                padding: 12px 18px;
+            }
+        }
+
+        @media print {
+            .btn-abrir {
+                display: none !important;
+            }
+            .card {
+                break-inside: avoid;
+                border: 1px solid #333;
+            }
+            body {
+                background: #fff;
+            }
+            .header {
+                background: #0f3460 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .card {
+                background: #f5f7fa !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .card h2 {
+                color: #0f3460 !important;
+            }
+            .footer {
+                background: #f0f4f8 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .footer .formulario-box {
+                background: #f5f7fa !important;
+                border: 1px solid #ccc !important;
+            }
+            .footer .formulario-box h3 {
+                color: #0f3460 !important;
+            }
+            .info-section {
+                background: #f5f7fa !important;
+                border: 1px solid #ccc !important;
+            }
+            .info-section h3 {
+                color: #0f3460 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== HEADER ========== -->
+    <header class="header">
+        <h1>📚 <span>Simulados</span> JavaScript</h1>
+        <p>JavaScript (Temas 2 a 6) + Ferramentas para Desenvolvimento Web</p>
+        <span class="badge">🎯 2 Simulados • 10 Questões cada</span>
+    </header>
+
+    <!-- ========== CONTEÚDO ========== -->
+    <div class="container">
+
+        <!-- CARDS DAS AVALIAÇÕES -->
+        <div class="cards-grid">
+
+            <!-- CARD AVALIAÇÃO A -->
+            <div class="card">
+                <div class="card-number">📋 Simulado A</div>
+                <h2>Avaliação A</h2>
+                <div class="card-subtitle">Versão 1 • Questões variadas</div>
+                <div class="card-details">
+                    <span class="tag js">JavaScript</span>
+                    <span class="tag tools">Ferramentas</span>
+                    <span class="tag questoes">10 questões</span>
+                </div>
+                <div class="card-desc">
+                    <strong>Conteúdo:</strong> Variáveis, Operadores, Condicionais, Laços, Arrays, VS Code, GitHub Pages, OneCompiler, CORS e JSON.
+                </div>
+                <a href="av1.html" target="_blank" class="btn-abrir">
+                    <span class="icon">📖</span> Abrir Simulado A
+                </a>
+            </div>
+
+            <!-- CARD AVALIAÇÃO B -->
+            <div class="card">
+                <div class="card-number">📋 Simulado B</div>
+                <h2>Avaliação B</h2>
+                <div class="card-subtitle">Versão 2 • Questões diferentes</div>
+                <div class="card-details">
+                    <span class="tag js">JavaScript</span>
+                    <span class="tag tools">Ferramentas</span>
+                    <span class="tag questoes">10 questões</span>
+                </div>
+                <div class="card-desc">
+                    <strong>Conteúdo:</strong> Operadores (%, ||, !), Laço while, splice(), switch, GitHub Pages, JS no navegador, == vs ===, for vs while.
+                </div>
+                <a href="av2.html" target="_blank" class="btn-abrir">
+                    <span class="icon">📖</span> Abrir Simulado B
+                </a>
+            </div>
+
+        </div>
+
+        <!-- SEÇÃO DE INFORMAÇÕES -->
+        <div class="info-section">
+            <h3><span class="icon">📌</span> Sobre os Simulados</h3>
+            <ul>
+                <li><span class="check">✅</span> 10 questões cada</li>
+                <li><span class="check">✅</span> Questões 1-2: V/F (3 afirmativas)</li>
+                <li><span class="check">✅</span> Questões 3-6: Múltipla Escolha (5 alternativas)</li>
+                <li><span class="check">✅</span> Questões 7-10: Abertas (dissertativas)</li>
+                <li><span class="check">✅</span> Gabarito completo com explicações</li>
+                <li><span class="check">✅</span> Sugestões de resposta para as abertas</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <!-- ========== RODAPÉ ========== -->
+    <footer class="footer">
+        <div class="footer-content">
+
+            <!-- FORMULÁRIO DE ENTREGA -->
+            <div class="formulario-box">
+                <h3>📝 Formulário de Entrega</h3>
+                <p class="sub">
+                    Salve as avaliações em um repositório separado e preencha o relatório com o envio do seu desempenho.
+                </p>
+
+                <a href="https://forms.gle/zbUB57A4FteUDsKSA" target="_blank" class="link-form">
+                    <span>📋</span> Acessar Formulário de Relatório
+                    <span class="arrow">→</span>
+                </a>
+
+                <div class="instrucoes">
+                    <p>
+                        <strong>📌 Instruções:</strong><br>
+                        1. Faça os simulados A e B (clique nos botões acima).<br>
+                        2. Salve os arquivos em .PDF em um repositório qualquer para estudos.<br>
+                        3. Preencha o formulário com o link do seu repositório/portfólio.<br>
+                        4. Envie o relatório com seu desempenho.
+                    </p>
+                </div>
+            </div>
+
+            <div class="copy">
+                &copy; 2026 — Simulados para Desenvolvimento Web &bull; 
+                <a href="#" onclick="window.print(); return false;">🖨️ Imprimir</a>
+            </div>
+
+        </div>
+    </footer>
+
+</body>
+</html>

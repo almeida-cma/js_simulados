@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avaliação 2 - JavaScript e Ferramentas Web</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            padding: 20px;
+            color: #1a1a2e;
+        }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        h1 {
+            font-size: 28px;
+            color: #0f3460;
+            border-bottom: 3px solid #16213e;
+            padding-bottom: 12px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #4a5a72;
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+        .section-title {
+            font-size: 18px;
+            color: #1a1a2e;
+            margin: 30px 0 15px 0;
+            background: #e8edf3;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+        .question {
+            background: #fafcff;
+            border: 1px solid #dce3ed;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            transition: border-color 0.2s;
+        }
+        .question:hover {
+            border-color: #a0b4cc;
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: #0f3460;
+            margin-bottom: 10px;
+            font-size: 15px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .question-text {
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+        .question-text code {
+            background: #eef2f7;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #c44536;
+        }
+        .question-text .highlight {
+            background: #fef3c7;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 14px 18px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 14px;
+            margin: 12px 0;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s;
+            font-size: 15px;
+        }
+        .options label:hover {
+            background: #eef2f7;
+        }
+        .options input[type="radio"] {
+            accent-color: #0f3460;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .open-answer {
+            width: 100%;
+            min-height: 100px;
+            padding: 14px;
+            border: 2px solid #dce3ed;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 15px;
+            resize: vertical;
+            transition: border-color 0.2s;
+            background: #fcfdff;
+            line-height: 1.6;
+        }
+        .open-answer:focus {
+            outline: none;
+            border-color: #0f3460;
+        }
+        .buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin: 30px 0 20px 0;
+            justify-content: center;
+        }
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-check {
+            background: #0f3460;
+            color: white;
+            box-shadow: 0 4px 12px rgba(15, 52, 96, 0.3);
+        }
+        .btn-check:hover {
+            background: #1a4a7a;
+            box-shadow: 0 6px 18px rgba(15, 52, 96, 0.4);
+        }
+        .btn-clear {
+            background: #e8edf3;
+            color: #1a1a2e;
+        }
+        .btn-clear:hover {
+            background: #d5dde8;
+        }
+        .btn-print {
+            background: #2d3748;
+            color: white;
+        }
+        .btn-print:hover {
+            background: #1a202c;
+        }
+        
+        /* GABARITO */
+        .gabarito-area {
+            background: #f0f7ff;
+            border-radius: 12px;
+            padding: 24px 28px;
+            margin-top: 30px;
+            border: 2px solid #dce3ed;
+            display: none;
+        }
+        .gabarito-area.show {
+            display: block;
+        }
+        .gabarito-area h3 {
+            color: #0f3460;
+            margin-bottom: 16px;
+            font-size: 22px;
+            text-align: center;
+        }
+        .gabarito-item {
+            background: white;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            border: 1px solid #e8edf3;
+        }
+        .gabarito-item .q-title {
+            font-weight: 700;
+            color: #0f3460;
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+        .gabarito-item .q-resposta {
+            font-weight: 600;
+            color: #1a5a3a;
+            margin: 4px 0;
+        }
+        .gabarito-item .q-explicacao {
+            color: #2a3a5a;
+            line-height: 1.7;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+        .gabarito-item .q-explicacao ul {
+            margin: 6px 0 6px 20px;
+        }
+        .gabarito-item .q-explicacao .exemplo {
+            background: #eef2f7;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin: 4px 0;
+        }
+        .tag {
+            display: inline-block;
+            background: #dce3ed;
+            border-radius: 20px;
+            padding: 2px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+        .tag-objetiva {
+            background: #d4e0f0;
+            color: #0f3460;
+        }
+        .tag-aberta {
+            background: #f0e6d4;
+            color: #7a5a1a;
+        }
+        .tag-ferramentas {
+            background: #d4f0e0;
+            color: #1a5a3a;
+        }
+        
+        @media (max-width: 600px) {
+            .container { padding: 16px; }
+            .question { padding: 14px; }
+            .buttons { flex-direction: column; align-items: center; }
+            .btn { width: 100%; text-align: center; }
+        }
+        @media print {
+            .btn, .buttons { display: none !important; }
+            .gabarito-area { display: block !important; }
+            .question { break-inside: avoid; border: 1px solid #ccc; }
+            .container { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="avaliacao">
+    <h1>📋 Avaliação 2</h1>
+    <p class="subtitle">JavaScript (Temas 2 a 6) + Ferramentas para Desenvolvimento Web</p>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 1 - V ou F (Ferramentas)                              -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="1">
+        <div class="question-header">
+            <span>Questão 1 – Verdadeiro (V) ou Falso (F) – 0,4</span>
+            <span class="tag tag-ferramentas">Ferramentas</span>
+        </div>
+        <div class="question-text">
+            <p>Analise as afirmações sobre <strong>Ferramentas para Desenvolvimento Web</strong>:</p>
+            <p>
+                <strong>I.</strong> O GitHub Pages exige que o arquivo principal se chame <code>index.html</code> e esteja na raiz do projeto.<br>
+                <strong>II.</strong> A extensão Live Preview do VS Code mostra a página em um navegador externo com atualização automática.<br>
+                <strong>III.</strong> Arquivos com extensão <code>.json</code> armazenam dados estruturados e não são executados diretamente pelo navegador.
+            </p>
+            <p><strong>Assinale a alternativa correta:</strong></p>
+        </div>
+        <div class="options">
+            <label><input type="radio" name="q1" value="a"> a) V – V – F</label>
+            <label><input type="radio" name="q1" value="b"> b) V – F – V</label>
+            <label><input type="radio" name="q1" value="c"> c) F – V – V</label>
+            <label><input type="radio" name="q1" value="d"> d) V – V – V</label>
+            <label><input type="radio" name="q1" value="e"> e) F – F – V</label>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 2 - V ou F (JavaScript)                               -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="2">
+        <div class="question-header">
+            <span>Questão 2 – Verdadeiro (V) ou Falso (F) – 0,4</span>
+            <span class="tag tag-objetiva">JavaScript</span>
+        </div>
+        <div class="question-text">
+            <p>Analise as afirmações sobre <strong>Operadores em JavaScript</strong>:</p>
+            <p>
+                <strong>I.</strong> O operador <code>%</code> retorna o resto da divisão entre dois números.<br>
+                <strong>II.</strong> O operador <code>||</code> (OR) retorna <code>true</code> se pelo menos um dos operandos for verdadeiro.<br>
+                <strong>III.</strong> O operador <code>!</code> (NOT) inverte o valor booleano do operando.
+            </p>
+            <p><strong>Assinale a alternativa correta:</strong></p>
+        </div>
+        <div class="options">
+            <label><input type="radio" name="q2" value="a"> a) V – V – F</label>
+            <label><input type="radio" name="q2" value="b"> b) V – F – V</label>
+            <label><input type="radio" name="q2" value="c"> c) F – V – V</label>
+            <label><input type="radio" name="q2" value="d"> d) V – V – V</label>
+            <label><input type="radio" name="q2" value="e"> e) F – F – V</label>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 3 - Múltipla Escolha (OneCompiler)                   -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="3">
+        <div class="question-header">
+            <span>Questão 3 – Múltipla Escolha – 0,35</span>
+            <span class="tag tag-ferramentas">Ferramentas</span>
+        </div>
+        <div class="question-text">
+            <p>Sobre o <strong>OneCompiler</strong>, assinale a alternativa <strong>CORRETA</strong>:</p>
+        </div>
+        <div class="options">
+            <label><input type="radio" name="q3" value="a"> a) O OneCompiler executa o código JavaScript diretamente no navegador do usuário</label>
+            <label><input type="radio" name="q3" value="b"> b) O OneCompiler usa o motor V8 do navegador para executar o código</label>
+            <label><input type="radio" name="q3" value="c"> c) O OneCompiler envia o código para servidores remotos que executam com Node.js</label>
+            <label><input type="radio" name="q3" value="d"> d) O OneCompiler não funciona com JavaScript, apenas com Python</label>
+            <label><input type="radio" name="q3" value="e"> e) O OneCompiler compila o JavaScript para linguagem de máquina antes de executar</label>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 4 - Múltipla Escolha (Laços)                         -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="4">
+        <div class="question-header">
+            <span>Questão 4 – Múltipla Escolha – 0,35</span>
+            <span class="tag tag-objetiva">JavaScript</span>
+        </div>
+        <div class="question-text">
+            <p>Analise o código abaixo:</p>
+            <pre>let contador = 0;
+
+while (contador < 4) {
+    console.log(contador);
+    contador++;
+}</pre>
+            <p>Qual será a saída exibida no console?</p>
+        </div>
+        <div class="options">
+            <label><input type="radio" name="q4" value="a"> a) 0 1 2 3</label>
+            <label><input type="radio" name="q4" value="b"> b) 1 2 3 4</label>
+            <label><input type="radio" name="q4" value="c"> c) 0 1 2 3 4</label>
+            <label><input type="radio" name="q4" value="d"> d) 1 2 3</label>
+            <label><input type="radio" name="q4" value="e"> e) Loop infinito</label>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 5 - Múltipla Escolha (Arrays)                        -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="5">
+        <div class="question-header">
+            <span>Questão 5 – Múltipla Escolha – 0,35</span>
+            <span class="tag tag-objetiva">JavaScript</span>
+        </div>
+        <div class="question-text">
+            <p>Qual método de array em JavaScript é utilizado para <strong>remover e/ou substituir elementos</strong> em uma posição específica?</p>
+        </div>
+        <div class="options">
+            <label><input type="radio" name="q5" value="a"> a) <code>push()</code></label>
+            <label><input type="radio" name="q5" value="b"> b) <code>pop()</code></label>
+            <label><input type="radio" name="q5" value="c"> c) <code>shift()</code></label>
+            <label><input type="radio" name="q5" value="d"> d) <code>splice()</code></label>
+            <label><input type="radio" name="q5" value="e"> e) <code>unshift()</code></label>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 6 - Múltipla Escolha (Condicionais)                  -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="6">
+        <div class="question-header">
+            <span>Questão 6 – Múltipla Escolha – 0,35</span>
+            <span class="tag tag-objetiva">JavaScript</span>
+        </div>
+        <div class="question-text">
+            <p>Qual estrutura condicional em JavaScript é mais adequada para verificar o dia da semana (1 a 7) e exibir seu nome correspondente?</p>
+        </div>
+        <div class="options">
+            <label><input type="radio" name="q6" value="a"> a) <code>if</code> simples</label>
+            <label><input type="radio" name="q6" value="b"> b) <code>if/else</code> composta</label>
+            <label><input type="radio" name="q6" value="c"> c) <code>switch</code></label>
+            <label><input type="radio" name="q6" value="d"> d) <code>for</code></label>
+            <label><input type="radio" name="q6" value="e"> e) <code>while</code></label>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 7 - ABERTA (GitHub Pages)                            -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="7">
+        <div class="question-header">
+            <span>Questão 7 – Questão Aberta – 0,45</span>
+            <span class="tag tag-aberta">Dissertativa</span>
+        </div>
+        <div class="question-text">
+            <p><strong>Explique detalhadamente</strong> como funciona o <strong>GitHub Pages</strong> e quais são os requisitos para publicar um site.</p>
+            <p style="font-size:14px; color:#4a5a72; margin-top:6px;">Inclua em sua resposta: o que é o serviço, qual arquivo é obrigatório, onde ele deve estar, qual branch é usada e qual é o formato da URL gerada.</p>
+        </div>
+        <textarea class="open-answer" id="q7" placeholder="Digite sua resposta aqui..."></textarea>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 8 - ABERTA (JavaScript no Navegador)                 -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="8">
+        <div class="question-header">
+            <span>Questão 8 – Questão Aberta – 0,45</span>
+            <span class="tag tag-aberta">Dissertativa</span>
+        </div>
+        <div class="question-text">
+            <p><strong>Explique detalhadamente</strong> as limitações de segurança do JavaScript quando executado no navegador.</p>
+            <p style="font-size:14px; color:#4a5a72; margin-top:6px;">Inclua em sua resposta: o que o JavaScript NÃO pode fazer no navegador, o que ele PODE fazer e por que existem essas restrições.</p>
+        </div>
+        <textarea class="open-answer" id="q8" placeholder="Digite sua resposta aqui..."></textarea>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 9 - ABERTA (Operadores de Comparação)                -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="9">
+        <div class="question-header">
+            <span>Questão 9 – Questão Aberta – 0,45</span>
+            <span class="tag tag-aberta">Dissertativa</span>
+        </div>
+        <div class="question-text">
+            <p><strong>Explique detalhadamente</strong> a diferença entre os operadores <code>==</code> e <code>===</code> em JavaScript.</p>
+            <p style="font-size:14px; color:#4a5a72; margin-top:6px;">Inclua em sua resposta: o que cada um compara, como funcionam as conversões automáticas de tipo, exemplos práticos e qual é a boa prática recomendada.</p>
+        </div>
+        <textarea class="open-answer" id="q9" placeholder="Digite sua resposta aqui..."></textarea>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 10 - ABERTA (Laços de Repetição)                     -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="10">
+        <div class="question-header">
+            <span>Questão 10 – Questão Aberta – 0,45</span>
+            <span class="tag tag-aberta">Dissertativa</span>
+        </div>
+        <div class="question-text">
+            <p><strong>Explique detalhadamente</strong> a diferença entre os laços <code>for</code> e <code>while</code> em JavaScript.</p>
+            <p style="font-size:14px; color:#4a5a72; margin-top:6px;">Inclua em sua resposta: a sintaxe de cada um, em qual situação cada é mais adequado, e exemplos práticos de uso.</p>
+        </div>
+        <textarea class="open-answer" id="q10" placeholder="Digite sua resposta aqui..."></textarea>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- BOTÕES                                                        -->
+    <!-- ============================================================ -->
+    <div class="buttons">
+        <button class="btn btn-check" onclick="mostrarGabarito()">📋 Ver Gabarito</button>
+        <button class="btn btn-clear" onclick="limparRespostas()">🔄 Limpar Respostas</button>
+        <button class="btn btn-print" onclick="window.print()">🖨️ Imprimir / PDF</button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- GABARITO                                                      -->
+    <!-- ============================================================ -->
+    <div class="gabarito-area" id="gabaritoArea">
+        <h3>📋 Gabarito Completo com Explicações</h3>
+
+        <!-- QUESTÃO 1 -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 1 – Verdadeiro (V) ou Falso (F)</div>
+            <div class="q-resposta">✅ Resposta correta: <strong>b) V – F – V</strong></div>
+            <div class="q-explicacao">
+                <p><strong>Explicação detalhada:</strong></p>
+                <ul>
+                    <li><strong>I. VERDADEIRO</strong> — O GitHub Pages <strong>exige</strong> que o arquivo principal seja <code>index.html</code> e esteja na <strong>raiz</strong> do projeto. É obrigatório.</li>
+                    <li><strong>II. FALSO</strong> — O <strong>Live Preview</strong> mostra a página <strong>dentro do VS Code</strong>. Quem mostra em navegador externo com atualização automática é o <strong>Live Server</strong>.</li>
+                    <li><strong>III. VERDADEIRO</strong> — Arquivos <code>.json</code> armazenam dados estruturados e <strong>NÃO são executados</strong> pelo navegador — são apenas lidos.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 2 -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 2 – Verdadeiro (V) ou Falso (F)</div>
+            <div class="q-resposta">✅ Resposta correta: <strong>d) V – V – V</strong></div>
+            <div class="q-explicacao">
+                <p><strong>Explicação detalhada:</strong></p>
+                <ul>
+                    <li><strong>I. VERDADEIRO</strong> — O operador <code>%</code> (módulo) retorna o <strong>resto da divisão</strong> entre dois números. Ex: <code>10 % 3 = 1</code>.</li>
+                    <li><strong>II. VERDADEIRO</strong> — O operador <code>||</code> (OR) retorna <code>true</code> se <strong>pelo menos um</strong> dos operandos for verdadeiro. Ex: <code>true || false = true</code>.</li>
+                    <li><strong>III. VERDADEIRO</strong> — O operador <code>!</code> (NOT) <strong>inverte</strong> o valor booleano. Ex: <code>!true = false</code>.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 3 -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 3 – Múltipla Escolha</div>
+            <div class="q-resposta">✅ Resposta correta: <strong>c) O OneCompiler envia o código para servidores remotos que executam com Node.js</strong></div>
+            <div class="q-explicacao">
+                <p><strong>Explicação detalhada:</strong></p>
+                <p><strong>Como funciona o OneCompiler:</strong></p>
+                <ul>
+                    <li>❌ <strong>NÃO</strong> executa no navegador (alternativa a está errada)</li>
+                    <li>❌ <strong>NÃO</strong> usa o motor V8 do navegador (alternativa b está errada)</li>
+                    <li>✅ Envia o código para <strong>servidores remotos</strong> que executam com <strong>Node.js</strong></li>
+                    <li>❌ <strong>NÃO</strong> compila para linguagem de máquina (alternativa e está errada)</li>
+                </ul>
+                <p><span class="highlight">💡 IMPORTANTE:</span> O OneCompiler é um ambiente <strong>server-side</strong> (Node.js), não client-side.</p>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 4 -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 4 – Múltipla Escolha</div>
+            <div class="q-resposta">✅ Resposta correta: <strong>a) 0 1 2 3</strong></div>
+            <div class="q-explicacao">
+                <p><strong>Explicação detalhada:</strong></p>
+                <p><strong>Analisando o código:</strong></p>
+                <ul>
+                    <li><code>contador = 0</code> → condição <code>0 < 4</code> é <strong>verdadeira</strong> → imprime 0, incrementa para 1</li>
+                    <li><code>contador = 1</code> → condição <code>1 < 4</code> é <strong>verdadeira</strong> → imprime 1, incrementa para 2</li>
+                    <li><code>contador = 2</code> → condição <code>2 < 4</code> é <strong>verdadeira</strong> → imprime 2, incrementa para 3</li>
+                    <li><code>contador = 3</code> → condição <code>3 < 4</code> é <strong>verdadeira</strong> → imprime 3, incrementa para 4</li>
+                    <li><code>contador = 4</code> → condição <code>4 < 4</code> é <strong>falsa</strong> → o loop termina</li>
+                </ul>
+                <p><strong>Saída:</strong> 0 1 2 3</p>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 5 -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 5 – Múltipla Escolha</div>
+            <div class="q-resposta">✅ Resposta correta: <strong>d) <code>splice()</code></strong></div>
+            <div class="q-explicacao">
+                <p><strong>Explicação detalhada:</strong></p>
+                <p><strong>Métodos de array:</strong></p>
+                <ul>
+                    <li><code>push()</code> → adiciona ao <strong>final</strong></li>
+                    <li><code>pop()</code> → remove do <strong>final</strong></li>
+                    <li><code>unshift()</code> → adiciona ao <strong>início</strong></li>
+                    <li><code>shift()</code> → remove do <strong>início</strong></li>
+                    <li><strong><code>splice()</code></strong> → remove e/ou substitui em <strong>qualquer posição</strong></li>
+                </ul>
+                <p><strong>Sintaxe do splice:</strong></p>
+                <div class="exemplo">array.splice(índice, quantidade, ...elementosParaAdicionar)</div>
+                <p><strong>Exemplo:</strong></p>
+                <div class="exemplo">let cores = ["Vermelho", "Verde", "Azul"];<br>cores.splice(1, 1, "Amarelo");<br>// ["Vermelho", "Amarelo", "Azul"]</div>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 6 -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 6 – Múltipla Escolha</div>
+            <div class="q-resposta">✅ Resposta correta: <strong>c) <code>switch</code></strong></div>
+            <div class="q-explicacao">
+                <p><strong>Explicação detalhada:</strong></p>
+                <p><strong>Por que <code>switch</code> é mais adequado?</strong></p>
+                <ul>
+                    <li>O <code>switch</code> é ideal para comparar uma expressão com <strong>múltiplos valores fixos</strong></li>
+                    <li>Para dias da semana (1 a 7), temos 7 valores fixos para comparar</li>
+                    <li>O código fica <strong>mais legível</strong> e <strong>mais organizado</strong> que vários <code>if/else</code></li>
+                </ul>
+                <p><strong>Exemplo com switch:</strong></p>
+                <div class="exemplo">switch (dia) {<br>  case 1: console.log("Domingo"); break;<br>  case 2: console.log("Segunda"); break;<br>  // ...<br>  default: console.log("Dia inválido");<br>}</div>
+                <p><span class="highlight">💡 DICA:</span> Use <code>switch</code> para valores fixos e <code>if/else</code> para condições complexas (com <code>></code>, <code><</code>, etc.).</p>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 7 - ABERTA -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 7 – Questão Aberta</div>
+            <div class="q-resposta">📝 Sugestão de Resposta</div>
+            <div class="q-explicacao">
+                <p><strong>O que é GitHub Pages?</strong></p>
+                <p>O GitHub Pages é um serviço <strong>gratuito</strong> da GitHub para hospedar <strong>sites estáticos</strong> diretamente de um repositório.</p>
+                
+                <p><strong>Requisitos para publicar:</strong></p>
+                <ul>
+                    <li>✅ O arquivo principal <strong>DEVE</strong> se chamar <code>index.html</code></li>
+                    <li>✅ O <code>index.html</code> deve estar na <strong>raiz</strong> do projeto (pasta principal)</li>
+                    <li>✅ O repositório deve ser <strong>público</strong> (na versão gratuita)</li>
+                    <li>✅ A branch usada geralmente é a <code>main</code> ou <code>master</code></li>
+                </ul>
+                
+                <p><strong>URL gerada:</strong></p>
+                <div class="exemplo">https://nome-do-usuario.github.io/nome-do-repositorio/</div>
+                
+                <p><strong>Estrutura recomendada:</strong></p>
+                <div class="exemplo">📁 meu-projeto/<br>├── 📄 index.html  ← OBRIGATÓRIO<br>├── 📄 style.css<br>├── 📄 script.js<br>├── 📁 images/<br>└── 📁 pages/</div>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 8 - ABERTA -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 8 – Questão Aberta</div>
+            <div class="q-resposta">📝 Sugestão de Resposta</div>
+            <div class="q-explicacao">
+                <p><strong>Limitações de segurança do JavaScript no navegador:</strong></p>
+                
+                <p><strong>O que JavaScript NÃO pode fazer no navegador:</strong></p>
+                <ul>
+                    <li>❌ <strong>Acessar o sistema de arquivos</strong> — não pode ler ou escrever arquivos no computador do usuário</li>
+                    <li>❌ <strong>Acessar o sistema operacional</strong> — não pode executar comandos do sistema</li>
+                    <li>❌ <strong>Acessar banco de dados diretamente</strong> — precisa de uma API/servidor intermediário</li>
+                    <li>❌ <strong>Fazer requisições para outros domínios</strong> — bloqueado pela política CORS</li>
+                </ul>
+                
+                <p><strong>O que JavaScript PODE fazer no navegador:</strong></p>
+                <ul>
+                    <li>✅ Manipular o <strong>DOM</strong> (HTML e CSS) dinamicamente</li>
+                    <li>✅ Responder a <strong>eventos</strong> do usuário (cliques, teclas, etc.)</li>
+                    <li>✅ Fazer <strong>requisições HTTP</strong> (AJAX, fetch) para o mesmo domínio</li>
+                    <li>✅ Validar <strong>formulários</strong> antes do envio</li>
+                    <li>✅ Criar <strong>animações</strong> e interações na página</li>
+                    <li>✅ Armazenar dados no <strong>localStorage</strong> (pequena quantidade)</li>
+                </ul>
+                
+                <p><strong>Por que existem essas restrições?</strong></p>
+                <ul>
+                    <li><strong>Segurança do usuário:</strong> proteger dados pessoais e evitar ataques maliciosos</li>
+                    <li><strong>Privacidade:</strong> impedir que sites acessem informações sensíveis</li>
+                    <li><strong>Isolamento:</strong> cada site executa em um "sandbox" separado</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 9 - ABERTA -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 9 – Questão Aberta</div>
+            <div class="q-resposta">📝 Sugestão de Resposta</div>
+            <div class="q-explicacao">
+                <p><strong>Diferença entre <code>==</code> e <code>===</code>:</strong></p>
+                
+                <p><strong><code>==</code> (Igualdade - comparação solta):</strong></p>
+                <ul>
+                    <li>Compara apenas o <strong>valor</strong></li>
+                    <li><strong>Converte tipos automaticamente</strong> (coerção de tipos)</li>
+                    <li>Ex: <code>10 == "10"</code> → <strong>true</strong> (converte string para número)</li>
+                    <li>Ex: <code>0 == false</code> → <strong>true</strong> (converte false para 0)</li>
+                    <li>Ex: <code>null == undefined</code> → <strong>true</strong></li>
+                </ul>
+                
+                <p><strong><code>===</code> (Identidade - comparação estrita):</strong></p>
+                <ul>
+                    <li>Compara <strong>valor E tipo</strong></li>
+                    <li><strong>Não converte tipos</strong></li>
+                    <li>Ex: <code>10 === "10"</code> → <strong>false</strong> (tipos diferentes)</li>
+                    <li>Ex: <code>0 === false</code> → <strong>false</strong> (number vs boolean)</li>
+                    <li>Ex: <code>null === undefined</code> → <strong>false</strong></li>
+                </ul>
+                
+                <p><strong>Boa prática recomendada:</strong></p>
+                <ul>
+                    <li>✅ Use <strong><code>===</code></strong> sempre que possível</li>
+                    <li>❌ <strong>Evite <code>==</code></strong> para evitar resultados inesperados</li>
+                    <li>O <code>===</code> torna o código mais <strong>previsível</strong> e <strong>seguro</strong></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 10 - ABERTA -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 10 – Questão Aberta</div>
+            <div class="q-resposta">📝 Sugestão de Resposta</div>
+            <div class="q-explicacao">
+                <p><strong>Diferença entre <code>for</code> e <code>while</code>:</strong></p>
+                
+                <p><strong><code>for</code> (laço contado):</strong></p>
+                <ul>
+                    <li>Usado quando <strong>sabemos o número exato de repetições</strong></li>
+                    <li>Possui <strong>controle completo</strong> (inicialização, condição, incremento)</li>
+                    <li><strong>Sintaxe:</strong> <code>for (inicialização; condição; incremento) { ... }</code></li>
+                </ul>
+                <div class="exemplo">for (let i = 0; i &lt; 10; i++) {<br>  console.log(i); // 0, 1, 2, ..., 9<br>}</div>
+                
+                <p><strong><code>while</code> (laço condicional):</strong></p>
+                <ul>
+                    <li>Usado quando a repetição <strong>depende de uma condição</strong></li>
+                    <li>Não tem controle de contador embutido</li>
+                    <li><strong>Sintaxe:</strong> <code>while (condição) { ... }</code></li>
+                </ul>
+                <div class="exemplo">let resposta = "";<br>while (resposta !== "sair") {<br>  resposta = prompt("Digite algo:");<br>}</div>
+                
+                <p><strong>Quando usar cada um:</strong></p>
+                <ul>
+                    <li><strong>for:</strong> Percorrer arrays, contagens definidas, tabuadas</li>
+                    <li><strong>while:</strong> Ler dados até condição, aguardar entrada, validações</li>
+                </ul>
+                
+                <p><strong>Exemplo prático de cada:</strong></p>
+                <div class="exemplo">// FOR - percorrer um array<br>let frutas = ["Maçã", "Banana", "Laranja"];<br>for (let i = 0; i &lt; frutas.length; i++) {<br>  console.log(frutas[i]);<br>}<br><br>// WHILE - aguardar resposta do usuário<br>let continuar = true;<br>while (continuar) {<br>  let resposta = prompt("Continuar? (s/n)");<br>  if (resposta === "n") continuar = false;<br>}</div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function mostrarGabarito() {
+        const gabarito = document.getElementById('gabaritoArea');
+        gabarito.classList.add('show');
+        gabarito.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function limparRespostas() {
+        document.querySelectorAll('input[type="radio"]').forEach(el => {
+            el.checked = false;
+        });
+        document.querySelectorAll('.open-answer').forEach(el => {
+            el.value = '';
+        });
+        document.getElementById('gabaritoArea').classList.remove('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.onbeforeprint = function() {
+        document.getElementById('gabaritoArea').classList.add('show');
+    };
+</script>
+
+</body>
+</html>

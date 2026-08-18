@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avaliação - JavaScript e Ferramentas Web</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            padding: 20px;
+            color: #1a1a2e;
+        }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        h1 {
+            font-size: 28px;
+            color: #0f3460;
+            border-bottom: 3px solid #16213e;
+            padding-bottom: 12px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #4a5a72;
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+        .section-title {
+            font-size: 18px;
+            color: #1a1a2e;
+            margin: 30px 0 15px 0;
+            background: #e8edf3;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+        .question {
+            background: #fafcff;
+            border: 1px solid #dce3ed;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            transition: border-color 0.2s;
+        }
+        .question:hover {
+            border-color: #a0b4cc;
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: #0f3460;
+            margin-bottom: 10px;
+            font-size: 15px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .question-text {
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+        .question-text code {
+            background: #eef2f7;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #c44536;
+        }
+        .question-text .highlight {
+            background: #fef3c7;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 14px 18px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 14px;
+            margin: 12px 0;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s;
+            font-size: 15px;
+        }
+        .options label:hover {
+            background: #eef2f7;
+        }
+        .options input[type="radio"] {
+            accent-color: #0f3460;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .open-answer {
+            width: 100%;
+            min-height: 100px;
+            padding: 14px;
+            border: 2px solid #dce3ed;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 15px;
+            resize: vertical;
+            transition: border-color 0.2s;
+            background: #fcfdff;
+            line-height: 1.6;
+        }
+        .open-answer:focus {
+            outline: none;
+            border-color: #0f3460;
+        }
+        .buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin: 30px 0 20px 0;
+            justify-content: center;
+        }
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-check {
+            background: #0f3460;
+            color: white;
+            box-shadow: 0 4px 12px rgba(15, 52, 96, 0.3);
+        }
+        .btn-check:hover {
+            background: #1a4a7a;
+            box-shadow: 0 6px 18px rgba(15, 52, 96, 0.4);
+        }
+        .btn-clear {
+            background: #e8edf3;
+            color: #1a1a2e;
+        }
+        .btn-clear:hover {
+            background: #d5dde8;
+        }
+        .btn-print {
+            background: #2d3748;
+            color: white;
+        }
+        .btn-print:hover {
+            background: #1a202c;
+        }
+        
+        /* GABARITO */
+        .gabarito-area {
+            background: #f0f7ff;
+            border-radius: 12px;
+            padding: 24px 28px;
+            margin-top: 30px;
+            border: 2px solid #dce3ed;
+            display: none;
+        }
+        .gabarito-area.show {
+            display: block;
+        }
+        .gabarito-area h3 {
+            color: #0f3460;
+            margin-bottom: 16px;
+            font-size: 22px;
+            text-align: center;
+        }
+        .gabarito-item {
+            background: white;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            border: 1px solid #e8edf3;
+        }
+        .gabarito-item .q-title {
+            font-weight: 700;
+            color: #0f3460;
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+        .gabarito-item .q-resposta {
+            font-weight: 600;
+            color: #1a5a3a;
+            margin: 4px 0;
+        }
+        .gabarito-item .q-explicacao {
+            color: #2a3a5a;
+            line-height: 1.7;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+        .gabarito-item .q-explicacao ul {
+            margin: 6px 0 6px 20px;
+        }
+        .gabarito-item .q-explicacao .exemplo {
+            background: #eef2f7;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin: 4px 0;
+        }
+        .tag {
+            display: inline-block;
+            background: #dce3ed;
+            border-radius: 20px;
+            padding: 2px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+        .tag-objetiva {
+            background: #d4e0f0;
+            color: #0f3460;
+        }
+        .tag-aberta {
+            background: #f0e6d4;
+            color: #7a5a1a;
+        }
+        .tag-ferramentas {
+            background: #d4f0e0;
+            color: #1a5a3a;
+        }
+        
+        @media (max-width: 600px) {
+            .container { padding: 16px; }
+            .question { padding: 14px; }
+            .buttons { flex-direction: column; align-items: center; }
+            .btn { width: 100%; text-align: center; }
+        }
+        @media print {
+            .btn, .buttons { display: none !important; }
+            .gabarito-area { display: block !important; }
+            .question { break-inside: avoid; border: 1px solid #ccc; }
+            .container { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="avaliacao">
+    <h1>📋 Avaliação</h1>
+    <p class="subtitle">JavaScript (Temas 2 a 6) + Ferramentas para Desenvolvimento Web</p>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 1 - V ou F (Ferramentas)                              -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="1">
+        <div class="question-header">
+            <span>Questão 1 – Verdadeiro (V) ou Falso (F) – 0,4</span>
+            <span class="tag tag-ferramentas">Ferramentas</span>
+        </div>
+        <div class="question-text">
+            <p>Analise as afirmações sobre <strong>Ferramentas para Desenvolvimento Web</strong>:</p>
+            <p>
+                <strong>I.</strong> O Visual Studio Code (VS Code) é um editor de código gratuito que suporta extensões como Live Server e Live Preview.<br>
+                <strong>II.</strong> O GitHub Pages é um serviço pago para hospedar sites estáticos com suporte a repositórios privados.<br>
+                <strong>III.</strong> O OneCompiler executa código JavaScript em servidores remotos usando Node.js, e não diretamente no navegador.
+            </p>
+            <p><strong>Assinale a alternativa correta:</strong></p>
+        </div>
+        <div class="options">
+            <label><input type="radio" name="q1" value="a"> a) V – V – F</label>
+            <label><input type="radio" name="q1" value="b"> b) V – F – V</label>
+            <label><input type="radio" name="q1" value="c"> c) F – V – V</label>
+            <label><input type="radio" name="q1" value="d"> d) V – V – V</label>
+            <label><input type="radio" name="q1" value="e"> e) F – F – V</label>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 2 - V ou F (JavaScript)                               -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="2">
+        <div class="question-header">
+            <span>Questão 2 – Verdadeiro (V) ou Falso (F) – 0,4</span>
+            <span class="tag tag-objetiva">JavaScript</span>
+        </div>
+        <div class="question-text">
+            <p>Analise as afirmações sobre <strong>Variáveis em JavaScript</strong>:</p>
+            <p>
+                <strong>I.</strong> A palavra-chave <code>const</code> declara uma variável que não pode ser reatribuída.<br>
+                <strong>II.</strong> A palavra-chave <code>let</code> tem escopo de bloco e permite reatribuição.<br>
+                <strong>III.</strong> A palavra-chave <code>var</code> tem escopo de bloco, assim como <code>let</code>.
+            </p>
+            <p><strong>Assinale a alternativa correta:</strong></p>
+        </div>
+        <div class="options">
+            <label><input type="radio" name="q2" value="a"> a) V – V – F</label>
+            <label><input type="radio" name="q2" value="b"> b) V – F – V</label>
+            <label><input type="radio" name="q2" value="c"> c) F – V – V</label>
+            <label><input type="radio" name="q2" value="d"> d) V – V – V</label>
+            <label><input type="radio" name="q2" value="e"> e) F – F – V</label>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 3 - Múltipla Escolha (CORS)                          -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="3">
+        <div class="question-header">
+            <span>Questão 3 – Múltipla Escolha – 0,35</span>
+            <span class="tag tag-ferramentas">Ferramentas</span>
+        </div>
+        <div class="question-text">
+            <p>Sobre a política de segurança <strong>CORS</strong> (Cross-Origin Resource Sharing) e a leitura de arquivos <code>.json</code>, assinale a alternativa <strong>CORRETA</strong>:</p>
+        </div>
+        <div class="options">
+            <label><input type="radio" name="q3" value="a"> a) Arquivos JSON podem ser lidos diretamente pelo navegador usando o protocolo <code>file://</code></label>
+            <label><input type="radio" name="q3" value="b"> b) CORS é uma política que permite o acesso irrestrito a qualquer recurso na internet</label>
+            <label><input type="radio" name="q3" value="c"> c) O navegador bloqueia a leitura de arquivos JSON locais (<code>file://</code>) por questões de segurança</label>
+            <label><input type="radio" name="q3" value="d"> d) CORS só afeta requisições feitas com a função <code>fetch()</code> e não afeta arquivos JSON</label>
+            <label><input type="radio" name="q3" value="e"> e) Para ler JSON localmente, basta renomear o arquivo para <code>.txt</code></label>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 4 - Múltipla Escolha (Operadores)                    -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="4">
+        <div class="question-header">
+            <span>Questão 4 – Múltipla Escolha – 0,35</span>
+            <span class="tag tag-objetiva">JavaScript</span>
+        </div>
+        <div class="question-text">
+            <p>Considere o código JavaScript abaixo:</p>
+            <pre>let a = 10;
+let b = "10";
+
+console.log(a == b);
+console.log(a === b);</pre>
+            <p>Qual será a saída exibida no console?</p>
+        </div>
+        <div class="options">
+            <label><input type="radio" name="q4" value="a"> a) true e true</label>
+            <label><input type="radio" name="q4" value="b"> b) true e false</label>
+            <label><input type="radio" name="q4" value="c"> c) false e true</label>
+            <label><input type="radio" name="q4" value="d"> d) false e false</label>
+            <label><input type="radio" name="q4" value="e"> e) undefined e null</label>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 5 - Múltipla Escolha (Condicionais)                  -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="5">
+        <div class="question-header">
+            <span>Questão 5 – Múltipla Escolha – 0,35</span>
+            <span class="tag tag-objetiva">JavaScript</span>
+        </div>
+        <div class="question-text">
+            <p>Analise o código abaixo que classifica a nota de um aluno:</p>
+            <pre>let nota = 6;
+
+if (nota >= 7) {
+    console.log("Aprovado");
+} else if (nota >= 5) {
+    console.log("Recuperação");
+} else {
+    console.log("Reprovado");
+}</pre>
+            <p>Qual será a saída exibida no console?</p>
+        </div>
+        <div class="options">
+            <label><input type="radio" name="q5" value="a"> a) Aprovado</label>
+            <label><input type="radio" name="q5" value="b"> b) Recuperação</label>
+            <label><input type="radio" name="q5" value="c"> c) Reprovado</label>
+            <label><input type="radio" name="q5" value="d"> d) Nenhuma saída</label>
+            <label><input type="radio" name="q5" value="e"> e) Erro de sintaxe</label>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 6 - Múltipla Escolha (Arrays)                        -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="6">
+        <div class="question-header">
+            <span>Questão 6 – Múltipla Escolha – 0,35</span>
+            <span class="tag tag-objetiva">JavaScript</span>
+        </div>
+        <div class="question-text">
+            <p>Considere o array abaixo e as operações realizadas:</p>
+            <pre>let frutas = ["Maçã", "Banana", "Laranja"];
+
+frutas.push("Uva");
+frutas.shift();
+frutas.pop();
+frutas.unshift("Morango");</pre>
+            <p>Qual será o estado final do array <code>frutas</code>?</p>
+        </div>
+        <div class="options">
+            <label><input type="radio" name="q6" value="a"> a) ["Morango", "Banana", "Laranja"]</label>
+            <label><input type="radio" name="q6" value="b"> b) ["Morango", "Banana", "Uva"]</label>
+            <label><input type="radio" name="q6" value="c"> c) ["Maçã", "Banana", "Morango"]</label>
+            <label><input type="radio" name="q6" value="d"> d) ["Morango", "Banana", "Laranja", "Uva"]</label>
+            <label><input type="radio" name="q6" value="e"> e) ["Banana", "Laranja", "Morango"]</label>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 7 - ABERTA (OneCompiler)                             -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="7">
+        <div class="question-header">
+            <span>Questão 7 – Questão Aberta – 0,45</span>
+            <span class="tag tag-aberta">Dissertativa</span>
+        </div>
+        <div class="question-text">
+            <p><strong>Explique detalhadamente</strong> como funciona o <strong>OneCompiler</strong> e qual a diferença entre ele e executar JavaScript diretamente no navegador.</p>
+            <p style="font-size:14px; color:#4a5a72; margin-top:6px;">Inclua em sua resposta: onde o código é executado, qual tecnologia é usada no servidor, como o resultado é exibido e por que muitos iniciantes se confundem sobre isso.</p>
+        </div>
+        <textarea class="open-answer" id="q7" placeholder="Digite sua resposta aqui..."></textarea>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 8 - ABERTA (CORS)                                    -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="8">
+        <div class="question-header">
+            <span>Questão 8 – Questão Aberta – 0,45</span>
+            <span class="tag tag-aberta">Dissertativa</span>
+        </div>
+        <div class="question-text">
+            <p><strong>Explique detalhadamente</strong> o que é a política <strong>CORS</strong> e por que ela afeta a leitura de arquivos JSON.</p>
+            <p style="font-size:14px; color:#4a5a72; margin-top:6px;">Inclua em sua resposta: o significado de CORS, por que arquivos JSON não podem ser lidos localmente (file://) e quais ferramentas resolvem esse problema.</p>
+        </div>
+        <textarea class="open-answer" id="q8" placeholder="Digite sua resposta aqui..."></textarea>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 9 - ABERTA (var/let/const)                           -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="9">
+        <div class="question-header">
+            <span>Questão 9 – Questão Aberta – 0,45</span>
+            <span class="tag tag-aberta">Dissertativa</span>
+        </div>
+        <div class="question-text">
+            <p><strong>Explique detalhadamente</strong> as diferenças entre <code>var</code>, <code>let</code> e <code>const</code> em JavaScript.</p>
+            <p style="font-size:14px; color:#4a5a72; margin-top:6px;">Inclua em sua resposta: as diferenças de escopo, reatribuição, redeclaração, exemplos práticos e qual é a boa prática recomendada atualmente.</p>
+        </div>
+        <textarea class="open-answer" id="q9" placeholder="Digite sua resposta aqui..."></textarea>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- QUESTÃO 10 - ABERTA (Métodos de Array)                       -->
+    <!-- ============================================================ -->
+    <div class="question" data-q="10">
+        <div class="question-header">
+            <span>Questão 10 – Questão Aberta – 0,45</span>
+            <span class="tag tag-aberta">Dissertativa</span>
+        </div>
+        <div class="question-text">
+            <p><strong>Explique detalhadamente</strong> como funcionam os principais métodos de manipulação de arrays em JavaScript.</p>
+            <p style="font-size:14px; color:#4a5a72; margin-top:6px;">Inclua em sua resposta: o que fazem <code>push()</code>, <code>pop()</code>, <code>shift()</code>, <code>unshift()</code> e <code>splice()</code>, com exemplos práticos de uso.</p>
+        </div>
+        <textarea class="open-answer" id="q10" placeholder="Digite sua resposta aqui..."></textarea>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- BOTÕES                                                        -->
+    <!-- ============================================================ -->
+    <div class="buttons">
+        <button class="btn btn-check" onclick="mostrarGabarito()">📋 Ver Gabarito</button>
+        <button class="btn btn-clear" onclick="limparRespostas()">🔄 Limpar Respostas</button>
+        <button class="btn btn-print" onclick="window.print()">🖨️ Imprimir / PDF</button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- GABARITO                                                      -->
+    <!-- ============================================================ -->
+    <div class="gabarito-area" id="gabaritoArea">
+        <h3>📋 Gabarito Completo com Explicações</h3>
+
+        <!-- QUESTÃO 1 -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 1 – Verdadeiro (V) ou Falso (F)</div>
+            <div class="q-resposta">✅ Resposta correta: <strong>b) V – F – V</strong></div>
+            <div class="q-explicacao">
+                <p><strong>Explicação detalhada:</strong></p>
+                <ul>
+                    <li><strong>I. VERDADEIRO</strong> — O VS Code é gratuito, multiplataforma e suporta extensões como Live Server (servidor local com atualização automática) e Live Preview (visualização dentro do editor).</li>
+                    <li><strong>II. FALSO</strong> — O GitHub Pages é <strong>gratuito</strong> para repositórios <strong>públicos</strong>. Na versão gratuita, não funciona com repositórios privados.</li>
+                    <li><strong>III. VERDADEIRO</strong> — O OneCompiler <strong>NÃO</strong> executa código no navegador. Ele envia o código para servidores remotos que executam com Node.js e retornam o resultado.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 2 -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 2 – Verdadeiro (V) ou Falso (F)</div>
+            <div class="q-resposta">✅ Resposta correta: <strong>a) V – V – F</strong></div>
+            <div class="q-explicacao">
+                <p><strong>Explicação detalhada:</strong></p>
+                <ul>
+                    <li><strong>I. VERDADEIRO</strong> — <code>const</code> declara uma variável que <strong>não pode ser reatribuída</strong>. O valor é constante.</li>
+                    <li><strong>II. VERDADEIRO</strong> — <code>let</code> tem <strong>escopo de bloco</strong> (respeita { }) e <strong>permite reatribuição</strong> de valor.</li>
+                    <li><strong>III. FALSO</strong> — <code>var</code> tem escopo de <strong>função</strong>, <strong>NÃO</strong> de bloco. Essa é uma das principais razões para evitar <code>var</code> em código moderno.</li>
+                </ul>
+                <p style="margin-top:6px;"><strong>Boa prática:</strong> Use <code>const</code> por padrão, <code>let</code> quando precisar reatribuir, e <strong>evite <code>var</code></strong>.</p>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 3 -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 3 – Múltipla Escolha</div>
+            <div class="q-resposta">✅ Resposta correta: <strong>c) O navegador bloqueia a leitura de arquivos JSON locais (file://) por questões de segurança</strong></div>
+            <div class="q-explicacao">
+                <p><strong>Explicação detalhada:</strong></p>
+                <p><strong>CORS</strong> (Cross-Origin Resource Sharing) é uma política de segurança dos navegadores que <strong>impede que uma página web acesse recursos de outro domínio</strong> sem permissão explícita.</p>
+                <ul>
+                    <li>❌ <code>file:///C:/site/index.html</code> → tentando ler <code>dados.json</code> → <strong>CORS BLOQUEIA</strong></li>
+                    <li>✅ <code>http://localhost:5500/index.html</code> (Live Server) → consegue ler JSON</li>
+                    <li>✅ <code>https://usuario.github.io/site/</code> (GitHub Pages) → consegue ler JSON</li>
+                </ul>
+                <p><strong>Por que isso acontece?</strong> O navegador considera que arquivos locais (file://) não têm um servidor para autorizar o acesso, então bloqueia por segurança.</p>
+                <p><strong>Soluções:</strong> Usar Live Server, GitHub Pages, OneCompiler ou qualquer servidor HTTP.</p>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 4 -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 4 – Múltipla Escolha</div>
+            <div class="q-resposta">✅ Resposta correta: <strong>b) true e false</strong></div>
+            <div class="q-explicacao">
+                <p><strong>Explicação detalhada:</strong></p>
+                <p><strong>Diferença entre <code>==</code> e <code>===</code>:</strong></p>
+                <ul>
+                    <li><strong><code>==</code> (igualdade)</strong> — compara apenas o <strong>valor</strong>, convertendo tipos automaticamente.</li>
+                    <li><strong><code>===</code> (identidade)</strong> — compara <strong>valor E tipo</strong>, sem conversão.</li>
+                </ul>
+                <p><strong>Analisando o código:</strong></p>
+                <ul>
+                    <li><code>10 == "10"</code> → <strong>true</strong> (o valor é igual, JavaScript converte "10" para número)</li>
+                    <li><code>10 === "10"</code> → <strong>false</strong> (tipos diferentes: number vs string)</li>
+                </ul>
+                <p style="margin-top:6px;"><span class="highlight">💡 DICA:</span> Use <code>===</code> sempre que possível para evitar conversões automáticas de tipo!</p>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 5 -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 5 – Múltipla Escolha</div>
+            <div class="q-resposta">✅ Resposta correta: <strong>b) Recuperação</strong></div>
+            <div class="q-explicacao">
+                <p><strong>Explicação detalhada:</strong></p>
+                <p><strong>Como funciona o <code>if/else if/else</code>:</strong></p>
+                <ul>
+                    <li>O programa avalia as condições em <strong>ordem sequencial</strong></li>
+                    <li>Quando uma condição é <strong>verdadeira</strong>, executa aquele bloco e <strong>sai</strong> da estrutura</li>
+                </ul>
+                <p><strong>Analisando o código com nota = 6:</strong></p>
+                <ul>
+                    <li>1º: <code>nota >= 7</code> → 6 >= 7 → <strong>FALSO</strong></li>
+                    <li>2º: <code>nota >= 5</code> → 6 >= 5 → <strong>VERDADEIRO</strong> → executa "Recuperação"</li>
+                    <li>O <code>else</code> não é executado porque uma condição já foi satisfeita</li>
+                </ul>
+                <p style="margin-top:6px;"><span class="highlight">💡 DICA:</span> A ordem das condições importa! Coloque as condições mais específicas primeiro.</p>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 6 -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 6 – Múltipla Escolha</div>
+            <div class="q-resposta">✅ Resposta correta: <strong>a) ["Morango", "Banana", "Laranja"]</strong></div>
+            <div class="q-explicacao">
+                <p><strong>Explicação detalhada:</strong></p>
+                <p><strong>Analisando passo a passo:</strong></p>
+                <ul>
+                    <li><strong>Inicial:</strong> <code>["Maçã", "Banana", "Laranja"]</code></li>
+                    <li><strong><code>push("Uva")</code></strong> → adiciona ao final → <code>["Maçã", "Banana", "Laranja", "Uva"]</code></li>
+                    <li><strong><code>shift()</code></strong> → remove do início → <code>["Banana", "Laranja", "Uva"]</code></li>
+                    <li><strong><code>pop()</code></strong> → remove do final → <code>["Banana", "Laranja"]</code></li>
+                    <li><strong><code>unshift("Morango")</code></strong> → adiciona ao início → <code>["Morango", "Banana", "Laranja"]</code></li>
+                </ul>
+                <p><strong>Resumo dos métodos:</strong></p>
+                <ul>
+                    <li><code>push()</code> → adiciona ao <strong>final</strong></li>
+                    <li><code>pop()</code> → remove do <strong>final</strong></li>
+                    <li><code>unshift()</code> → adiciona ao <strong>início</strong></li>
+                    <li><code>shift()</code> → remove do <strong>início</strong></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 7 - ABERTA -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 7 – Questão Aberta</div>
+            <div class="q-resposta">📝 Sugestão de Resposta</div>
+            <div class="q-explicacao">
+                <p><strong>Como funciona o OneCompiler:</strong></p>
+                <ol>
+                    <li>O usuário escreve o código no editor online</li>
+                    <li>Ao executar, o código é <strong>enviado para servidores remotos</strong> da OneCompiler</li>
+                    <li>O servidor executa o código usando <strong>Node.js</strong> (ambiente server-side)</li>
+                    <li>O resultado da execução é enviado de volta ao navegador</li>
+                    <li>O navegador <strong>apenas exibe</strong> o resultado final</li>
+                </ol>
+                <p><strong>Diferença para execução no navegador:</strong></p>
+                <ul>
+                    <li><strong>Navegador:</strong> O código é interpretado e executado localmente no computador do usuário</li>
+                    <li><strong>OneCompiler:</strong> O código é executado em servidores remotos, e apenas o resultado é mostrado</li>
+                </ul>
+                <p><strong>Por que isso confunde iniciantes:</strong></p>
+                <ul>
+                    <li>A interface parece similar a um console do navegador</li>
+                    <li>O resultado aparece rapidamente, dando a impressão de execução local</li>
+                    <li>Na verdade, é uma execução server-side que retorna apenas o output</li>
+                </ul>
+                <p><strong>Tecnologia usada:</strong> Node.js no servidor, que permite JavaScript rodar fora do navegador.</p>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 8 - ABERTA -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 8 – Questão Aberta</div>
+            <div class="q-resposta">📝 Sugestão de Resposta</div>
+            <div class="q-explicacao">
+                <p><strong>O que é CORS?</strong></p>
+                <p>CORS (Cross-Origin Resource Sharing) é uma <strong>política de segurança dos navegadores</strong> que impede que uma página web faça requisições para um domínio diferente do qual ela foi carregada, a menos que o servidor permita explicitamente.</p>
+                
+                <p><strong>Por que JSON local é bloqueado?</strong></p>
+                <ul>
+                    <li>Quando você abre um arquivo HTML diretamente (<code>file:///C:/site/index.html</code>), o navegador considera que a origem é o sistema de arquivos local</li>
+                    <li>Tentar ler <code>dados.json</code> do mesmo diretório é considerado uma requisição cross-origin</li>
+                    <li>O navegador <strong>bloqueia</strong> por segurança, pois não há um servidor para autorizar o acesso</li>
+                </ul>
+                
+                <p><strong>Ferramentas que resolvem o problema:</strong></p>
+                <ul>
+                    <li><strong>Live Server (VS Code):</strong> Cria um servidor HTTP local → requisições via HTTP, não file://</li>
+                    <li><strong>GitHub Pages:</strong> Hospeda o site em um servidor HTTPS → requisições via protocolo HTTP/HTTPS</li>
+                    <li><strong>OneCompiler:</strong> Já possui um servidor embutido que lida com as requisições corretamente</li>
+                </ul>
+                
+                <p><strong>Como contornam:</strong></p>
+                <ul>
+                    <li>Servem os arquivos via <strong>protocolo HTTP</strong> em vez de file://</li>
+                    <li>O navegador trata requisições HTTP como <strong>mesma origem</strong> quando vem do mesmo servidor</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 9 - ABERTA -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 9 – Questão Aberta</div>
+            <div class="q-resposta">📝 Sugestão de Resposta</div>
+            <div class="q-explicacao">
+                <p><strong>1. var (antigo, evitar):</strong></p>
+                <ul>
+                    <li>Escopo de <strong>função</strong> (não respeita blocos { })</li>
+                    <li>Permite <strong>reatribuição</strong> e <strong>redeclaração</strong></li>
+                    <li>Pode causar bugs difíceis de encontrar</li>
+                    <li><strong>Exemplo:</strong> <code>var nome = "João"; var nome = "Maria";</code> (funciona, mas é confuso)</li>
+                </ul>
+                
+                <p><strong>2. let (moderno, para valores que mudam):</strong></p>
+                <ul>
+                    <li>Escopo de <strong>bloco</strong> { } (respeita if, for, etc.)</li>
+                    <li>Permite <strong>reatribuição</strong>, mas <strong>NÃO permite redeclaração</strong> no mesmo escopo</li>
+                    <li><strong>Exemplo:</strong> <code>let contador = 0; contador = 1;</code></li>
+                </ul>
+                
+                <p><strong>3. const (recomendado para valores fixos):</strong></p>
+                <ul>
+                    <li>Escopo de <strong>bloco</strong> { }</li>
+                    <li><strong>NÃO permite reatribuição</strong> nem redeclaração</li>
+                    <li>O valor deve ser definido na declaração</li>
+                    <li><strong>Exemplo:</strong> <code>const PI = 3.14159;</code></li>
+                </ul>
+                
+                <p><strong>Boa prática atual:</strong></p>
+                <ul>
+                    <li>✅ Use <strong><code>const</code></strong> como padrão (para a maioria das variáveis)</li>
+                    <li>✅ Use <strong><code>let</code></strong> quando precisar reatribuir o valor</li>
+                    <li>❌ <strong>Evite <code>var</code></strong> em código moderno (apenas para suporte a navegadores antigos)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- QUESTÃO 10 - ABERTA -->
+        <div class="gabarito-item">
+            <div class="q-title">Questão 10 – Questão Aberta</div>
+            <div class="q-resposta">📝 Sugestão de Resposta</div>
+            <div class="q-explicacao">
+                <p><strong>1. push() - Adiciona ao final:</strong></p>
+                <div class="exemplo">let frutas = ["Maçã", "Banana"];<br>frutas.push("Laranja"); // ["Maçã", "Banana", "Laranja"]</div>
+                
+                <p><strong>2. pop() - Remove do final:</strong></p>
+                <div class="exemplo">let ultima = frutas.pop(); // remove "Laranja" e retorna ela</div>
+                
+                <p><strong>3. unshift() - Adiciona ao início:</strong></p>
+                <div class="exemplo">frutas.unshift("Morango"); // ["Morango", "Maçã", "Banana"]</div>
+                
+                <p><strong>4. shift() - Remove do início:</strong></p>
+                <div class="exemplo">let primeira = frutas.shift(); // remove "Morango" e retorna ela</div>
+                
+                <p><strong>5. splice() - Remove/Substitui em posição específica:</strong></p>
+                <div class="exemplo">// Remove 2 elementos a partir do índice 1<br>frutas.splice(1, 2);<br><br>// Substitui "Verde" por "Amarelo" no índice 1<br>cores.splice(1, 1, "Amarelo");</div>
+                
+                <p><strong>Diferença entre os grupos:</strong></p>
+                <ul>
+                    <li><strong>push/pop:</strong> Trabalham no <strong>final</strong> do array (mais eficientes)</li>
+                    <li><strong>unshift/shift:</strong> Trabalham no <strong>início</strong> do array (menos eficientes, pois deslocam todos os elementos)</li>
+                    <li><strong>splice():</strong> Trabalha em <strong>qualquer posição</strong> e é o mais versátil</li>
+                </ul>
+                
+                <p><strong>Exemplo completo com splice:</strong></p>
+                <div class="exemplo">let cores = ["Vermelho", "Verde", "Azul", "Amarelo"];<br>cores.splice(1, 2, "Rosa", "Preto");<br>// ["Vermelho", "Rosa", "Preto", "Amarelo"]<br>// Removeu "Verde" e "Azul", adicionou "Rosa" e "Preto"</div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function mostrarGabarito() {
+        const gabarito = document.getElementById('gabaritoArea');
+        gabarito.classList.add('show');
+        gabarito.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function limparRespostas() {
+        // Limpa radios
+        document.querySelectorAll('input[type="radio"]').forEach(el => {
+            el.checked = false;
+        });
+
+        // Limpa textareas
+        document.querySelectorAll('.open-answer').forEach(el => {
+            el.value = '';
+        });
+
+        // Esconde gabarito
+        document.getElementById('gabaritoArea').classList.remove('show');
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Suporte para impressão
+    window.onbeforeprint = function() {
+        document.getElementById('gabaritoArea').classList.add('show');
+    };
+</script>
+
+</body>
+</html>
